@@ -81,6 +81,10 @@ jobs:
         run: npm run build
 
       - name: unit tests
+        # The default heap is too small for the suite: a vitest worker thread hit
+        # ERR_WORKER_OUT_OF_MEMORY after every file had passed.
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
         run: npm test
 
   nexus-service:
