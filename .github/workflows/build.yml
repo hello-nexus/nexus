@@ -963,6 +963,22 @@ jobs:
           fi
           echo "NEXUS_FIRMWARE_DIR=$PWD/.nexus-firmware/firmware" >> "$GITHUB_ENV"
 
+      # Fail before the AOT compile if LINUX_UPDATE_SIGNING_KEY is unset or does
+      # not match a public key compiled into UpdateSignature.TrustedPublicKeysSpki.
+      # Prevents shipping a Linux release whose daemon cannot verify future updates.
+      - name: verify Linux signing key pin
+        if: ${{ (startsWith(github.ref, 'refs/tags/v') || inputs.version != '') && !inputs.dev_tools }}
+        working-directory: nexus-service
+        env:
+          LINUX_UPDATE_SIGNING_KEY: ${{ secrets.LINUX_UPDATE_SIGNING_KEY }}
+        run: |
+          spki=$(node installer/linux/sign-release.mjs --print-spki)
+          if ! grep -qF "\"$spki\"" src/Update/UpdateSignature.cs; then
+            echo "ERROR: LINUX_UPDATE_SIGNING_KEY public SPKI is not pinned in src/Update/UpdateSignature.cs" >&2
+            exit 1
+          fi
+          echo "Verified LINUX_UPDATE_SIGNING_KEY matches pinned SPKI in UpdateSignature.cs"
+
       - name: AOT publish (linux-x64)
         working-directory: nexus-service
         env:
