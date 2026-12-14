@@ -795,8 +795,11 @@ jobs:
     runs-on: ubuntu-24.04
     needs: [nexus-web, nexus-service]
     # Opt-in only (same gate as the Windows installer): builds OpenRGB headless +
-    # AOT-publishes + packages the Linux tarball.
+    # AOT-publishes + packages and signs the Linux tarball.
     if: ${{ inputs.build_installer && !inputs.dev_tools }}
+    # Protected environment holding LINUX_UPDATE_SIGNING_KEY, separate from
+    # plain release-write tokens (same boundary as Windows Artifact Signing).
+    environment: release-signing
     permissions:
       contents: write
     steps:
@@ -1012,11 +1015,26 @@ jobs:
         working-directory: nexus-service
         run: bash installer/linux/package.sh "$PWD/publish" "$PWD/installer/output"
 
+      # Detached ECDSA P-256 signature over (version, asset filename, sha256).
+      # Fails closed if LINUX_UPDATE_SIGNING_KEY is unset so an unsigned Linux
+      # release is never published.
+      - name: sign tarball
+        if: ${{ (startsWith(github.ref, 'refs/tags/v') || inputs.version != '') && !inputs.dev_tools }}
+        working-directory: nexus-service
+        env:
+          LINUX_UPDATE_SIGNING_KEY: ${{ secrets.LINUX_UPDATE_SIGNING_KEY }}
+          VERSION_INPUT: ${{ inputs.version }}
+        run: |
+          if [ -n "$VERSION_INPUT" ]; then tag="v$VERSION_INPUT"; else tag="$GITHUB_REF_NAME"; fi
+          node installer/linux/sign-release.mjs \
+            --version "$tag" \
+            --file "$PWD/installer/output/Nexus-Linux-x64.tar.gz"
+
       - name: upload tarball artifact
         uses: actions/upload-artifact@v7
         with:
           name: Nexus-Linux-x64
-          path: nexus-service/installer/output/Nexus-Linux-x64.tar.gz
+          path: nexus-service/installer/output/Nexus-Linux-x64.tar.gz*
           retention-days: 1
 
       - name: publish release
@@ -1034,7 +1052,10 @@ jobs:
           [ "$DRAFT" = "true" ] && draft="--draft"
           gh release view "$tag" >/dev/null 2>&1 \
             || gh release create "$tag" --title "$tag" --generate-notes --target "$GITHUB_SHA" $pre $draft
-          gh release upload "$tag" nexus-service/installer/output/Nexus-Linux-x64.tar.gz --clobber
+          gh release upload "$tag" \
+            nexus-service/installer/output/Nexus-Linux-x64.tar.gz \
+            nexus-service/installer/output/Nexus-Linux-x64.tar.gz.sig \
+            --clobber
 
   nexus-macos:
     # Pinned off macos-latest: it moved to macos-26 (Xcode 26 / ld-1267),
