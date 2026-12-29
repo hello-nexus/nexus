@@ -98,7 +98,7 @@ jobs:
           submodules: recursive
           token: ${{ secrets.SUBMODULES_TOKEN || secrets.GITHUB_TOKEN }}
 
-      # The SDK follows the checked-out service's global.json, so either caller's submodule pins build.
+      # The SDK follows each caller's pinned nexus-service global.json.
       - uses: actions/setup-dotnet@v5
         with:
           global-json-file: nexus-service/global.json
