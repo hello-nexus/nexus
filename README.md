@@ -29,7 +29,7 @@ repository and documented by its own `README`.
 
 | Submodule | What it is |
 |---|---|
-| [`nexus-service`](https://github.com/hello-nexus/nexus-service) | The local service: hardware monitoring + control, RGB engine, dashboard host. .NET 10, native AOT. |
+| [`nexus-service`](https://github.com/hello-nexus/nexus-service) | The local service: hardware monitoring + control, RGB engine, dashboard host. .NET 11, native AOT. |
 | [`nexus-web`](https://github.com/hello-nexus/nexus-web) | The React + TypeScript dashboard, served by the service. |
 | [`nexus-overlay`](https://github.com/hello-nexus/nexus-overlay) | The desktop / in-game overlay. |
 | [`nexus-rgb`](https://github.com/hello-nexus/nexus-rgb) | OpenRGB-headless workspace; provides the RGB device backends. |
@@ -37,7 +37,7 @@ repository and documented by its own `README`.
 ## Prerequisites
 
 - git
-- .NET 10 SDK (for `nexus-service`)
+- .NET 11 SDK (for `nexus-service`)
 - Node.js 22.12+ (for `nexus-web`)
 
 ## Quick start
@@ -74,7 +74,7 @@ submodule's `README`.
 
 ```
 nexus/
-  nexus-service/   Local service (.NET 10 AOT; Windows / macOS / Linux)
+  nexus-service/   Local service (.NET 11 AOT; Windows / macOS / Linux)
   nexus-web/       React dashboard, served by the service
   nexus-overlay/   Desktop / in-game overlay
   nexus-rgb/       OpenRGB-headless workspace (RGB device backends)

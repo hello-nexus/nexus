@@ -14,7 +14,7 @@ component is developed and documented in its own repository.
 
 | Component | What it is |
 |---|---|
-| `nexus-service` | Local service: hardware monitoring + control, RGB engine, dashboard host (.NET 10, native AOT). |
+| `nexus-service` | Local service: hardware monitoring + control, RGB engine, dashboard host (.NET 11, native AOT). |
 | `nexus-web` | React + TypeScript dashboard, served by the service. |
 | `nexus-overlay` | Desktop / in-game overlay. |
 | `nexus-rgb` | OpenRGB-headless workspace (RGB device backends). |
@@ -30,7 +30,7 @@ cd nexus-web && npm install && cd ..
 cd nexus-service && dotnet run    # builds + serves the dashboard on :9400
 ```
 
-Prerequisites: git, the .NET 10 SDK, and Node.js 22.12+.
+Prerequisites: git, the .NET 11 SDK, and Node.js 22.12+.
 
 ## Pull requests
 

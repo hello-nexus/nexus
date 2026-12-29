@@ -98,10 +98,10 @@ jobs:
           submodules: recursive
           token: ${{ secrets.SUBMODULES_TOKEN || secrets.GITHUB_TOKEN }}
 
+      # The SDK follows the checked-out service's global.json, so either caller's submodule pins build.
       - uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: '10.0.x'
-          dotnet-quality: 'preview'
+          global-json-file: nexus-service/global.json
 
       - run: dotnet restore Nexus.slnx
 
@@ -423,8 +423,7 @@ jobs:
 
       - uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: '10.0.x'
-          dotnet-quality: 'preview'
+          global-json-file: nexus-service/global.json
 
       - name: stamp version (if provided)
         if: ${{ inputs.version != '' }}
@@ -888,8 +887,7 @@ jobs:
 
       - uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: '10.0.x'
-          dotnet-quality: 'preview'
+          global-json-file: nexus-service/global.json
 
       # NativeAOT needs a C toolchain + zlib for the link step.
       - name: install AOT toolchain
@@ -1215,8 +1213,7 @@ jobs:
 
       - uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: '10.0.x'
-          dotnet-quality: 'preview'
+          global-json-file: nexus-service/global.json
 
       - name: stamp version (if provided)
         if: ${{ inputs.version != '' }}
